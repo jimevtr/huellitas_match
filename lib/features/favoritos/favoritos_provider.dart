@@ -2,8 +2,12 @@ import 'package:flutter/foundation.dart';
 
 class FavoritosProvider with ChangeNotifier {
   final Set<String> _idsFavoritos = {};
+  bool _cargando = false;
+  String? _error;
 
   Set<String> get idsFavoritos => _idsFavoritos;
+  bool get cargando => _cargando;
+  String? get error => _error;
 
   bool esFavorito(String id) {
     return _idsFavoritos.contains(id);
@@ -25,6 +29,22 @@ class FavoritosProvider with ChangeNotifier {
     } else {
       _idsFavoritos.add(id);
     }
+    notifyListeners();
+  }
+
+  void setCargando(bool valor) {
+    _cargando = valor;
+    notifyListeners();
+  }
+
+  void setError(String? mensaje) {
+    _error = mensaje;
+    notifyListeners();
+  }
+
+  void limpiarFavoritos() {
+    _idsFavoritos.clear();
+    _error = null;
     notifyListeners();
   }
 }

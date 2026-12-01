@@ -49,11 +49,11 @@ class CatalogoIntegradoScreen extends StatelessWidget {
         ),
       ),
       abrirFavoritos: () => Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => FavoritosScreen(todasLasMascotas: mascotas),
-        ),
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const FavoritosScreen(),
       ),
+    ),
     );
   }
 }

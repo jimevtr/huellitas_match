@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'features/auth/auth_provider.dart';
 import 'package:huellitas_match/features/bienvenida/splash_screen.dart';
 import 'package:huellitas_match/features/encuesta/encuesta_provider.dart';
 import 'package:huellitas_match/features/favoritos/favoritos_provider.dart';
@@ -18,6 +18,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => EncuestaProvider()),
         ChangeNotifierProvider(create: (_) => FavoritosProvider()),
       ],

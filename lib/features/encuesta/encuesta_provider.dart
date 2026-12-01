@@ -7,20 +7,26 @@ class EncuestaProvider with ChangeNotifier {
   String? _experiencia;
   String? _tamanoPreferido;
 
+  bool _cargando = false;
+  String? _error;
+
   String? get espacio => _espacio;
   String? get tiempoCuidados => _tiempoCuidados;
   String? get actividad => _actividad;
   String? get experiencia => _experiencia;
   String? get tamanoPreferido => _tamanoPreferido;
 
+  bool get cargando => _cargando;
+  String? get error => _error;
+
   int get preguntasRespondidas {
-    int count = 0;
-    if (_espacio != null) count++;
-    if (_tiempoCuidados != null) count++;
-    if (_actividad != null) count++;
-    if (_experiencia != null) count++;
-    if (_tamanoPreferido != null) count++;
-    return count;
+    int total = 0;
+    if (_espacio != null) total++;
+    if (_tiempoCuidados != null) total++;
+    if (_actividad != null) total++;
+    if (_experiencia != null) total++;
+    if (_tamanoPreferido != null) total++;
+    return total;
   }
 
   bool get encuestaCompleta => preguntasRespondidas == 5;
@@ -50,12 +56,42 @@ class EncuestaProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setCargando(bool valor) {
+    _cargando = valor;
+    notifyListeners();
+  }
+
+  void setError(String? mensaje) {
+    _error = mensaje;
+    notifyListeners();
+  }
+
   void limpiarEncuesta() {
     _espacio = null;
     _tiempoCuidados = null;
     _actividad = null;
     _experiencia = null;
     _tamanoPreferido = null;
+    _error = null;
+    notifyListeners();
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'espacio': espacio,
+      'tiempoCuidados': tiempoCuidados,
+      'actividad': actividad,
+      'experiencia': experiencia,
+      'tamano': tamanoPreferido,
+    };
+  }
+
+  void cargarDesdeMap(Map<String, dynamic> data) {
+    _espacio = data['espacio'] as String?;
+    _tiempoCuidados = data['tiempoCuidados'] as String?;
+    _actividad = data['actividad'] as String?;
+    _experiencia = data['experiencia'] as String?;
+    _tamanoPreferido = data['tamano'] as String?;
     notifyListeners();
   }
 }
