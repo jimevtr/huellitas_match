@@ -9,6 +9,8 @@ import 'package:huellitas_match/features/detalle/mascota_details_screen.dart';
 
 import 'package:huellitas_match/features/favoritos/boton_favorito.dart';
 
+import 'comparar_mascotas_screen.dart';
+
 class FavoritosScreen extends StatelessWidget {
   final List<Mascota> todasLasMascotas;
 
@@ -25,6 +27,21 @@ class FavoritosScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mis mascotas guardadas'),
+        actions: [
+          if (mascotasFavoritas.length >= 2)
+            IconButton(
+              tooltip: 'Comparar mascotas',
+              icon: const Icon(Icons.compare_arrows),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => CompararMascotasScreen(
+                    mascotasFavoritas: mascotasFavoritas,
+                  ),
+                ),
+              ),
+            ),
+        ],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
