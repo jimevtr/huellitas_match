@@ -24,4 +24,31 @@ class Mascota {
     required this.tiempoCuidados,
     this.experiencia = 'basica',
   });
+
+  factory Mascota.fromMap(String id, Map<String, dynamic> datos) => Mascota(
+    id: id,
+    nombre: datos['nombre'] as String,
+    especie: datos['especie'] as String,
+    edad: datos['edad'] as int,
+    tamano: datos['tamano'] as String,
+    rutaImagen: datos['rutaImagen'] as String,
+    descripcion: datos['descripcion'] as String,
+    actividad: datos['actividad'] as String,
+    espacio: datos['espacio'] as String,
+    tiempoCuidados: datos['tiempoCuidados'] as String,
+    experiencia: datos['experiencia'] as String? ?? 'basica',
+  );
+
+  Map<String, dynamic> toMap() => {
+    'nombre': nombre,
+    'especie': especie,
+    'edad': edad,
+    'tamano': tamano,
+    'rutaImagen': rutaImagen,
+    'descripcion': descripcion,
+    'actividad': actividad,
+    'espacio': espacio,
+    'tiempoCuidados': tiempoCuidados,
+    'experiencia': experiencia,
+  };
 }

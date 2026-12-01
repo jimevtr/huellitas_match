@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "huellitas-match-9b-2026",
+          "appId": "1:936028263549:android:60baf8440c046ef6be4d14",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "huellitas-match-9b-2026",
+          "configurations": {
+            "android": "1:936028263549:android:60baf8440c046ef6be4d14"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

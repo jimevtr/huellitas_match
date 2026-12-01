@@ -1,7 +1,34 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:huellitas_match/models/mascota_model.dart';
 
 class MascotaRepository {
+  const MascotaRepository({this.firestore});
+
+  final FirebaseFirestore? firestore;
+
   List<Mascota> obtenerMascotas() => List.of(mascotasDemo);
+
+  CollectionReference<Map<String, dynamic>> get _mascotas =>
+      firestore!.collection('mascotas');
+
+  Stream<List<Mascota>> observarMascotas() {
+    if (firestore == null) return Stream.value(obtenerMascotas());
+
+    return _mascotas.snapshots().map(
+      (consulta) => consulta.docs
+          .map((doc) => Mascota.fromMap(doc.id, doc.data()))
+          .toList(),
+    );
+  }
+
+  Future<void> crearMascota(Mascota mascota) async {
+    await _mascotas.add(mascota.toMap());
+  }
+
+  Future<void> actualizarMascota(Mascota mascota) =>
+      _mascotas.doc(mascota.id).update(mascota.toMap());
+
+  Future<void> eliminarMascota(String id) => _mascotas.doc(id).delete();
 }
 
 // Datos e imágenes ficticios de demostración.

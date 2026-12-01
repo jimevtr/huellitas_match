@@ -13,6 +13,7 @@ class MascotaCatalogScreen extends StatefulWidget {
   final Map<String, String> sugerencias;
   final List<Mascota>? mascotasOrdenadas;
   final Widget Function(Mascota mascota)? construirCorazon;
+  final Widget? accionAdministrar;
 
   const MascotaCatalogScreen({
     super.key,
@@ -22,6 +23,7 @@ class MascotaCatalogScreen extends StatefulWidget {
     this.sugerencias = const {},
     this.mascotasOrdenadas,
     this.construirCorazon,
+    this.accionAdministrar,
   });
 
   @override
@@ -62,6 +64,7 @@ class _MascotaCatalogScreenState extends State<MascotaCatalogScreen> {
     final lista = mascotasFiltradas;
     return Scaffold(
       appBar: AppBar(
+        actions: [if (widget.accionAdministrar case final accion?) accion],
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [

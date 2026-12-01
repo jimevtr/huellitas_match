@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huellitas_match/features/catalogo/administrar_mascotas_screen.dart';
 import 'package:provider/provider.dart';
 
 import 'package:huellitas_match/features/catalogo/mascota_catalog_screen.dart';
@@ -8,14 +9,65 @@ import 'package:huellitas_match/features/encuesta/encuesta_screen.dart';
 import 'package:huellitas_match/features/favoritos/favoritos_screen.dart';
 import 'package:huellitas_match/features/favoritos/boton_favorito.dart';
 import 'package:huellitas_match/features/sugerencias/sugerencias_service.dart';
+import 'package:huellitas_match/models/mascota_model.dart';
 
-class CatalogoIntegradoScreen extends StatelessWidget {
-  const CatalogoIntegradoScreen({super.key});
+class CatalogoIntegradoScreen extends StatefulWidget {
+  const CatalogoIntegradoScreen({
+    super.key,
+    this.repositorio = const MascotaRepository(),
+  });
+
+  final MascotaRepository repositorio;
+
+  @override
+  State<CatalogoIntegradoScreen> createState() =>
+      _CatalogoIntegradoScreenState();
+}
+
+class _CatalogoIntegradoScreenState extends State<CatalogoIntegradoScreen> {
+  late Stream<List<Mascota>> _mascotas = widget.repositorio.observarMascotas();
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<List<Mascota>>(
+      stream: _mascotas,
+      initialData: widget.repositorio.firestore == null
+          ? widget.repositorio.obtenerMascotas()
+          : null,
+      builder: (context, resultado) {
+        if (resultado.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Catálogo')),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('No pudimos cargar las mascotas.'),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _mascotas = widget.repositorio.observarMascotas();
+                    }),
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        final mascotas = resultado.data;
+        if (mascotas == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Catálogo')),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        return _construirCatalogo(context, mascotas);
+      },
+    );
+  }
+
+  Widget _construirCatalogo(BuildContext context, List<Mascota> mascotas) {
     final encuesta = context.watch<EncuestaProvider>();
-    final mascotas = MascotaRepository().obtenerMascotas();
     final ordenadas = SugerenciasService.ordenarSugerencias(
       mascotas: mascotas,
       espacioUsuario: encuesta.espacio,
@@ -38,6 +90,9 @@ class CatalogoIntegradoScreen extends StatelessWidget {
       tamano: encuesta.tamanoPreferido,
     );
     return MascotaCatalogScreen(
+      accionAdministrar: widget.repositorio.firestore == null
+          ? null
+          : BotonAdministrarMascotas(repositorio: widget.repositorio),
       mascotasOrdenadas: ordenadas,
       sugerencias: motivos,
       construirFavorito: (m) => BotonFavorito(mascota: m),
