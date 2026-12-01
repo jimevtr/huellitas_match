@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huellitas_match/core/widgets/mascota_image.dart';
 
 import 'package:huellitas_match/core/theme/catalogo_theme.dart';
 import 'package:huellitas_match/models/mascota_model.dart';
@@ -39,8 +40,8 @@ class MascotaCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  mascota.rutaImagen,
+                child: Image(
+                  image: imagenMascota(mascota.rutaImagen, mascota.foto),
                   width: 92,
                   height: 146,
                   fit: BoxFit.cover,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huellitas_match/core/widgets/mascota_image.dart';
 
 import 'package:huellitas_match/core/theme/catalogo_theme.dart';
 import 'package:huellitas_match/models/mascota_model.dart';
@@ -55,8 +56,8 @@ class MascotaDetailsScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(22),
               child: AspectRatio(
                 aspectRatio: 1.1,
-                child: Image.asset(
-                  mascota.rutaImagen,
+                child: Image(
+                  image: imagenMascota(mascota.rutaImagen, mascota.foto),
                   fit: BoxFit.cover,
                   errorBuilder: (_, error, stack) =>
                       const Center(child: Icon(Icons.pets, size: 70)),

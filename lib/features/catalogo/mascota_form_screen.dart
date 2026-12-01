@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'package:huellitas_match/core/widgets/mascota_image.dart';
 import 'package:huellitas_match/models/mascota_model.dart';
 import 'package:huellitas_match/repositories/mascota_repository.dart';
 
@@ -25,11 +30,55 @@ class _MascotaFormScreenState extends State<MascotaFormScreen> {
   late String _cuidados = widget.mascota?.tiempoCuidados ?? 'moderado';
   late String _experiencia = widget.mascota?.experiencia ?? 'basica';
   bool _guardando = false;
+  bool _seleccionandoFoto = false;
+  Uint8List? _fotoNueva;
   String? _error;
+  String? _errorFoto;
+
+  Future<void> _seleccionarFoto() async {
+    if (_seleccionandoFoto) return;
+    setState(() {
+      _seleccionandoFoto = true;
+      _errorFoto = null;
+    });
+    try {
+      final archivo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 960,
+        maxHeight: 960,
+        imageQuality: 75,
+        requestFullMetadata: false,
+      );
+      if (archivo == null) return;
+      final bytes = await archivo.readAsBytes();
+      if (bytes.length > 350 * 1024) {
+        if (mounted) {
+          setState(() => _errorFoto = 'Elige una foto más ligera.');
+        }
+        return;
+      }
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 96);
+      try {
+        final cuadro = await codec.getNextFrame();
+        cuadro.image.dispose();
+      } finally {
+        codec.dispose();
+      }
+      if (mounted) setState(() => _fotoNueva = bytes);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _errorFoto = 'No se pudo abrir la foto. Elige otra imagen.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _seleccionandoFoto = false);
+    }
+  }
 
   Future<void> _guardar() async {
     final formulario = _formulario.currentState!;
-    if (_guardando || !formulario.validate()) return;
+    if (_guardando || _seleccionandoFoto || !formulario.validate()) return;
     formulario.save();
     setState(() {
       _guardando = true;
@@ -47,6 +96,7 @@ class _MascotaFormScreenState extends State<MascotaFormScreen> {
       tiempoCuidados: _cuidados,
       experiencia: _experiencia,
       rutaImagen: widget.mascota?.rutaImagen ?? '',
+      foto: _fotoNueva,
     );
     try {
       if (widget.mascota == null) {
@@ -131,6 +181,36 @@ class _MascotaFormScreenState extends State<MascotaFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (_fotoNueva != null ||
+                widget.mascota?.foto != null ||
+                (widget.mascota?.rutaImagen.isNotEmpty ?? false))
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image(
+                  image: imagenMascota(
+                    widget.mascota?.rutaImagen ?? '',
+                    _fotoNueva ?? widget.mascota?.foto,
+                  ),
+                  height: 160,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Icon(Icons.pets),
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: _guardando || _seleccionandoFoto
+                  ? null
+                  : _seleccionarFoto,
+              icon: const Icon(Icons.photo_outlined),
+              label: Text(
+                _seleccionandoFoto ? 'Abriendo galería…' : 'Elegir foto',
+              ),
+            ),
+            if (_errorFoto case final error?)
+              Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            const SizedBox(height: 12),
             _texto('Nombre', _nombre, (v) => _nombre = v),
             _texto('Edad en años', _edad, (v) => _edad = v, esEdad: true),
             _texto(
@@ -158,7 +238,7 @@ class _MascotaFormScreenState extends State<MascotaFormScreen> {
               'amplio': 'Amplio',
             }, (v) => _espacio = v),
             _opcion('Tiempo de cuidados', _cuidados, const {
-                'poco': 'Poco',
+              'poco': 'Poco',
               'moderado': 'Moderado',
               'alto': 'Alto',
             }, (v) => _cuidados = v),
@@ -176,7 +256,7 @@ class _MascotaFormScreenState extends State<MascotaFormScreen> {
                 ),
               ),
             FilledButton(
-              onPressed: _guardando ? null : _guardar,
+              onPressed: _guardando || _seleccionandoFoto ? null : _guardar,
               child: Text(_guardando ? 'Guardando…' : 'Guardar mascota'),
             ),
           ],

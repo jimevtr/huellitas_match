@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Mascota {
   final String id;
   final String nombre;
@@ -5,6 +9,7 @@ class Mascota {
   final int edad;
   final String tamano;
   final String rutaImagen;
+  final Uint8List? foto;
   final String descripcion;
   final String actividad;
   final String espacio;
@@ -18,6 +23,7 @@ class Mascota {
     required this.edad,
     required this.tamano,
     required this.rutaImagen,
+    this.foto,
     required this.descripcion,
     required this.actividad,
     required this.espacio,
@@ -32,6 +38,7 @@ class Mascota {
     edad: datos['edad'] as int,
     tamano: datos['tamano'] as String,
     rutaImagen: datos['rutaImagen'] as String,
+    foto: (datos['foto'] as Blob?)?.bytes,
     descripcion: datos['descripcion'] as String,
     actividad: datos['actividad'] as String,
     espacio: datos['espacio'] as String,
@@ -45,6 +52,7 @@ class Mascota {
     'edad': edad,
     'tamano': tamano,
     'rutaImagen': rutaImagen,
+    if (foto case final bytes?) 'foto': Blob(bytes),
     'descripcion': descripcion,
     'actividad': actividad,
     'espacio': espacio,

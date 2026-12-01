@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huellitas_match/core/widgets/mascota_image.dart';
 import 'package:provider/provider.dart';
 
 import 'package:huellitas_match/features/favoritos/favoritos_provider.dart';
@@ -105,8 +106,11 @@ class FavoritosScreen extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            mascota.rutaImagen,
+                          child: Image(
+                            image: imagenMascota(
+                              mascota.rutaImagen,
+                              mascota.foto,
+                            ),
                             width: 80,
                             height: 80,
                             fit: BoxFit.cover,
