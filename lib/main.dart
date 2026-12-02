@@ -11,16 +11,20 @@ import 'package:huellitas_match/features/catalogo/catalogo_integrado_screen.dart
 import 'package:huellitas_match/core/theme/catalogo_theme.dart';
 import 'package:huellitas_match/firebase_options.dart';
 import 'package:huellitas_match/repositories/mascota_repository.dart';
+import 'package:huellitas_match/features/auth/login_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final usarFirestore =
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  final usarFirestore = !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.windows);
+
   if (usarFirestore) {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
   }
+
   runApp(
     MyApp(
       repositorio: MascotaRepository(
@@ -48,6 +52,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildCatalogoTheme(),
         routes: {
+          '/login': (_) => const LoginScreen(),
           '/catalogo': (_) => CatalogoIntegradoScreen(repositorio: repositorio),
         },
         builder: (context, child) => ColoredBox(

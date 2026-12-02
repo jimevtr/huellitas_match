@@ -76,6 +76,15 @@ class EncuestaProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void limpiar() {
+    _espacio = null;
+    _tiempoCuidados = null;
+    _actividad = null;
+    _experiencia = null;
+    _tamanoPreferido = null;
+    notifyListeners();
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'espacio': espacio,
@@ -92,6 +101,19 @@ class EncuestaProvider with ChangeNotifier {
     _actividad = data['actividad'] as String?;
     _experiencia = data['experiencia'] as String?;
     _tamanoPreferido = data['tamanoPreferido'] as String?;
+    notifyListeners();
+  }
+
+  void cargarDesdeMapa(Map<String, dynamic>? datos) {
+    if (datos == null) {
+      limpiar();
+      return;
+    }
+    _espacio = datos['espacio'] as String?;
+    _tiempoCuidados = datos['tiempoCuidados'] as String?;
+    _actividad = datos['actividad'] as String?;
+    _experiencia = datos['experiencia'] as String?;
+    _tamanoPreferido = datos['tamanoPreferido'] as String?;
     notifyListeners();
   }
 }

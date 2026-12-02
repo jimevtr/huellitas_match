@@ -10,6 +10,7 @@ import 'package:huellitas_match/features/favoritos/favoritos_screen.dart';
 import 'package:huellitas_match/features/favoritos/boton_favorito.dart';
 import 'package:huellitas_match/features/sugerencias/sugerencias_service.dart';
 import 'package:huellitas_match/models/mascota_model.dart';
+import 'package:huellitas_match/features/auth/auth_provider.dart';
 
 class CatalogoIntegradoScreen extends StatefulWidget {
   const CatalogoIntegradoScreen({
@@ -68,6 +69,8 @@ class _CatalogoIntegradoScreenState extends State<CatalogoIntegradoScreen> {
 
   Widget _construirCatalogo(BuildContext context, List<Mascota> mascotas) {
     final encuesta = context.watch<EncuestaProvider>();
+    final auth = context.watch<AuthProvider>();
+
     final ordenadas = SugerenciasService.ordenarSugerencias(
       mascotas: mascotas,
       espacioUsuario: encuesta.espacio,
@@ -90,9 +93,9 @@ class _CatalogoIntegradoScreenState extends State<CatalogoIntegradoScreen> {
       tamano: encuesta.tamanoPreferido,
     );
     return MascotaCatalogScreen(
-      accionAdministrar: widget.repositorio.firestore == null
-          ? null
-          : BotonAdministrarMascotas(repositorio: widget.repositorio),
+      accionAdministrar: (widget.repositorio.firestore != null && auth.esAdmin)
+          ? BotonAdministrarMascotas(repositorio: widget.repositorio)
+          : null,
       mascotasOrdenadas: ordenadas,
       sugerencias: motivos,
       construirFavorito: (m) => BotonFavorito(mascota: m),

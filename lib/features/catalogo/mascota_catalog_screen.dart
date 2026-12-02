@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-
 import 'package:huellitas_match/features/catalogo/widgets/mascota_card.dart';
 import 'package:huellitas_match/features/detalle/mascota_details_screen.dart';
 import 'package:huellitas_match/models/mascota_model.dart';
 import 'package:huellitas_match/repositories/mascota_repository.dart';
 import 'package:huellitas_match/core/theme/catalogo_theme.dart';
+import 'package:provider/provider.dart';
+import 'package:huellitas_match/features/auth/auth_provider.dart';
+import 'package:huellitas_match/features/auth/login_screen.dart';
+import 'package:huellitas_match/features/encuesta/encuesta_provider.dart';
 
 class MascotaCatalogScreen extends StatefulWidget {
   final VoidCallback? abrirEncuesta;
@@ -64,7 +67,34 @@ class _MascotaCatalogScreenState extends State<MascotaCatalogScreen> {
     final lista = mascotasFiltradas;
     return Scaffold(
       appBar: AppBar(
-        actions: [if (widget.accionAdministrar case final accion?) accion],
+        actions: [
+          if (widget.accionAdministrar != null) widget.accionAdministrar!,
+          Consumer<AuthProvider>(
+            builder: (context, auth, _) {
+              if (!auth.estaAutenticado) {
+                return IconButton(
+                  icon: const Icon(Icons.login),
+                  tooltip: 'Iniciar sesión',
+                  onPressed: () => Navigator.pushNamed(context, '/login'),
+                );
+              }
+              return IconButton(
+                icon: const Icon(Icons.logout),
+                tooltip: 'Cerrar sesión',
+                onPressed: () async {
+                  context.read<EncuestaProvider>().limpiarEncuesta();
+                  await auth.cerrarSesion();
+                  if (!context.mounted) return;
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+                    (_) => false,
+                  );
+                },
+              );
+            },
+          ),
+        ],
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [

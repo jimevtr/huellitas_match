@@ -130,10 +130,12 @@ class _AdministrarMascotasScreenState extends State<AdministrarMascotasScreen> {
           );
         }
         final mascotas = resultado.data;
-        if (mascotas == null)
+        if (mascotas == null) {
           return const Center(child: CircularProgressIndicator());
-        if (mascotas.isEmpty)
+        }
+        if (mascotas.isEmpty) {
           return const Center(child: Text('Todavía no hay mascotas.'));
+        }
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
           children: [

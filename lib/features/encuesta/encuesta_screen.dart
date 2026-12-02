@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:huellitas_match/features/auth/auth_provider.dart';
 import 'package:huellitas_match/core/widgets/boton_principal.dart';
 import 'package:huellitas_match/features/encuesta/encuesta_provider.dart';
 
@@ -53,9 +53,8 @@ class EncuestaScreen extends StatelessWidget {
               'Unas pistas para encontrar a tu compañero ideal.',
               style: TextStyle(color: Colors.grey, fontSize: 14),
             ),
-            const SizedBox(height: 24),
             const Divider(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
 
             // 1. Espacio
             const Text(
@@ -125,7 +124,7 @@ class EncuestaScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // 5. Tamaño de mascota preferido (reemplaza la pregunta repetida de espacio/vivienda)
+            // 5. Tamaño de mascota preferido 
             const Text(
               '05. ¿Qué tamaño de mascota prefieres?',
               style: TextStyle(
@@ -144,7 +143,7 @@ class EncuestaScreen extends StatelessWidget {
 
             BotonPrincipal(
               texto: 'Ver sugerencias',
-              onPressed: () {
+              onPressed: () async {
                 if (!encuestaProvider.encuestaCompleta) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -156,10 +155,26 @@ class EncuestaScreen extends StatelessWidget {
                   );
                   return;
                 }
+
+                await context.read<AuthProvider>().marcarEncuestaCompletada(
+                  respuestas: {
+                    'espacio': encuestaProvider.espacio,
+                    'tiempoCuidados': encuestaProvider.tiempoCuidados,
+                    'actividad': encuestaProvider.actividad,
+                    'experiencia': encuestaProvider.experiencia,
+                    'tamanoPreferido': encuestaProvider.tamanoPreferido,
+                  },
+                );
+
+                if (!context.mounted) return;
                 if (volverAlCatalogo) {
                   Navigator.pop(context);
                 } else {
-                  Navigator.pushReplacementNamed(context, '/catalogo');
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/catalogo',
+                    (_) => false,
+                  );
                 }
               },
             ),

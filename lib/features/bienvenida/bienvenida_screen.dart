@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:huellitas_match/core/widgets/boton_principal.dart';
-import 'package:huellitas_match/features/encuesta/encuesta_screen.dart';
+import 'package:huellitas_match/features/auth/login_screen.dart';
+import 'package:huellitas_match/features/auth/registro_screen.dart';
 
 class BienvenidaScreen extends StatelessWidget {
   const BienvenidaScreen({super.key});
@@ -75,9 +76,9 @@ class BienvenidaScreen extends StatelessWidget {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
+                          children: [
                             Icon(
                               Icons.favorite,
                               color: Color(0xFFBF573F),
@@ -115,25 +116,30 @@ class BienvenidaScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               BotonPrincipal(
-                texto: 'Comenzar encuesta',
+                texto: 'Iniciar sesión',
                 icono: Icons.arrow_forward,
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const EncuestaScreen(),
+                      builder: (context) => const LoginScreen(),
                     ),
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Center(
                 child: TextButton(
                   onPressed: () {
-                    Navigator.pushNamed(context, '/catalogo');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const RegistroScreen(),
+                      ),
+                    );
                   },
                   child: const Text(
-                    'Explorar catálogo',
+                    'Registrarse',
                     style: TextStyle(
                       color: Color(0xFFBF573F),
                       fontSize: 16,
@@ -142,7 +148,7 @@ class BienvenidaScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               const Center(
                 child: Text(
                   '🐾 Adoptar es elegir con el corazón',

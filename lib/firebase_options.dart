@@ -17,29 +17,17 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -57,6 +45,41 @@ class DefaultFirebaseOptions {
     appId: '1:936028263549:android:60baf8440c046ef6be4d14',
     messagingSenderId: '936028263549',
     projectId: 'huellitas-match-9b-2026',
+    storageBucket: 'huellitas-match-9b-2026.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyCJWf28Fd9vCFbHN546cDc4KWxlLhwNsj8',
+    appId: '1:936028263549:web:d17f4126a4c08d39be4d14',
+    messagingSenderId: '936028263549',
+    projectId: 'huellitas-match-9b-2026',
+    authDomain: 'huellitas-match-9b-2026.firebaseapp.com',
+    storageBucket: 'huellitas-match-9b-2026.firebasestorage.app',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyCYNmyES7KnnkyWJkU4Tx4LTyP2Mv4I3JQ',
+    appId: '1:936028263549:ios:7e13283ee5f001e8be4d14',
+    messagingSenderId: '936028263549',
+    projectId: 'huellitas-match-9b-2026',
+    storageBucket: 'huellitas-match-9b-2026.firebasestorage.app',
+    iosBundleId: 'com.example.huellitasMatch',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyCYNmyES7KnnkyWJkU4Tx4LTyP2Mv4I3JQ',
+    appId: '1:936028263549:ios:7e13283ee5f001e8be4d14',
+    messagingSenderId: '936028263549',
+    projectId: 'huellitas-match-9b-2026',
+    storageBucket: 'huellitas-match-9b-2026.firebasestorage.app',
+    iosBundleId: 'com.example.huellitasMatch',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyCJWf28Fd9vCFbHN546cDc4KWxlLhwNsj8',
+    appId: '1:936028263549:web:1804f901be859f08be4d14',
+    messagingSenderId: '936028263549',
+    projectId: 'huellitas-match-9b-2026',
+    authDomain: 'huellitas-match-9b-2026.firebaseapp.com',
     storageBucket: 'huellitas-match-9b-2026.firebasestorage.app',
   );
 }
