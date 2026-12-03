@@ -20,6 +20,7 @@ class AuthProvider extends ChangeNotifier {
   String? get uid => _auth?.currentUser?.uid;
   String? get correo => _auth?.currentUser?.email;
   bool get estaAutenticado => _auth?.currentUser != null;
+  bool get disponible => _auth != null;
   bool get esAdmin => _esAdmin;
   bool get encuestaCompletada => _encuestaCompletada;
   Map<String, dynamic>? get respuestasEncuesta => _respuestasEncuesta;
@@ -29,24 +30,25 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _cargarPerfilUsuario(String uid) async {
+  Future<void> _cargarPerfilUsuario(User usuario) async {
+    final token = await usuario.getIdTokenResult();
+    _esAdmin = token.claims?['admin'] == true;
     final firestore = _firestore;
     if (firestore == null) {
-      _esAdmin = false;
       _encuestaCompletada = false;
       _respuestasEncuesta = null;
       return;
     }
     try {
-      final adminDoc = await firestore.collection('admins').doc(uid).get();
-      _esAdmin = adminDoc.exists;
-
-      final userDoc = await firestore.collection('usuarios').doc(uid).get();
+      final userDoc = await firestore
+          .collection('usuarios')
+          .doc(usuario.uid)
+          .get();
       final data = userDoc.data();
       _encuestaCompletada = data?['encuestaCompletada'] == true;
-      _respuestasEncuesta = data?['respuestasEncuesta'] as Map<String, dynamic>?;
+      _respuestasEncuesta =
+          data?['respuestasEncuesta'] as Map<String, dynamic>?;
     } catch (_) {
-      _esAdmin = false;
       _encuestaCompletada = false;
       _respuestasEncuesta = null;
     }
@@ -91,7 +93,7 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       if (credencial.user != null) {
-        await _cargarPerfilUsuario(credencial.user!.uid);
+        await _cargarPerfilUsuario(credencial.user!);
       }
       return true;
     } on FirebaseAuthException catch (e) {
@@ -114,7 +116,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> registrar(String correo, String password, {String? nombre}) async {
+  Future<bool> registrar(
+    String correo,
+    String password, {
+    String? nombre,
+  }) async {
     final auth = _auth;
     if (auth == null) {
       _error = 'Firebase no está inicializado en esta plataforma.';
