@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'package:huellitas_match/features/auth/auth_provider.dart';
+import 'package:huellitas_match/features/encuesta/encuesta_screen.dart';
 import 'package:huellitas_match/core/widgets/boton_principal.dart';
 import 'package:huellitas_match/features/auth/login_screen.dart';
 import 'package:huellitas_match/features/auth/registro_screen.dart';
@@ -9,6 +12,7 @@ class BienvenidaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hayCuentas = context.watch<AuthProvider?>()?.disponible ?? false;
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -116,13 +120,15 @@ class BienvenidaScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               BotonPrincipal(
-                texto: 'Iniciar sesión',
+                texto: hayCuentas ? 'Iniciar sesión' : 'Comenzar encuesta',
                 icono: Icons.arrow_forward,
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const LoginScreen(),
+                      builder: (context) => hayCuentas
+                          ? const LoginScreen()
+                          : const EncuestaScreen(),
                     ),
                   );
                 },
@@ -131,6 +137,10 @@ class BienvenidaScreen extends StatelessWidget {
               Center(
                 child: TextButton(
                   onPressed: () {
+                    if (!hayCuentas) {
+                      Navigator.pushNamed(context, '/catalogo');
+                      return;
+                    }
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -138,9 +148,9 @@ class BienvenidaScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Text(
-                    'Registrarse',
-                    style: TextStyle(
+                  child: Text(
+                    hayCuentas ? 'Registrarse' : 'Explorar catálogo',
+                    style: const TextStyle(
                       color: Color(0xFFBF573F),
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

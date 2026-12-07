@@ -7,6 +7,18 @@ service cloud.firestore {
       allow delete: if esAdmin();
     }
 
+    match /usuarios/{uid} {
+      allow get, create, update: if esTitular(uid);
+
+      match /favoritos/{mascotaId} {
+        allow read, create, delete: if esTitular(uid);
+      }
+    }
+
+    function esTitular(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
     function esAdmin() {
       return request.auth != null && request.auth.token.admin == true;
     }

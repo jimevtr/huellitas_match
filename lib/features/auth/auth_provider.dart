@@ -20,6 +20,7 @@ class AuthProvider extends ChangeNotifier {
   String? get uid => _auth?.currentUser?.uid;
   String? get correo => _auth?.currentUser?.email;
   bool get estaAutenticado => _auth?.currentUser != null;
+  bool get disponible => _auth != null;
   bool get esAdmin => _esAdmin;
   bool get encuestaCompletada => _encuestaCompletada;
   Map<String, dynamic>? get respuestasEncuesta => _respuestasEncuesta;
@@ -132,7 +133,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> registrar(String correo, String password, {String? nombre}) async {
+  Future<bool> registrar(
+    String correo,
+    String password, {
+    String? nombre,
+  }) async {
     final auth = _auth;
     if (auth == null) {
       _error = 'Firebase no está inicializado en esta plataforma.';

@@ -69,8 +69,10 @@ class _MascotaCatalogScreenState extends State<MascotaCatalogScreen> {
       appBar: AppBar(
         actions: [
           if (widget.accionAdministrar != null) widget.accionAdministrar!,
-          Consumer<AuthProvider>(
+          Consumer<AuthProvider?>(
             builder: (context, auth, _) {
+              if (auth == null || !auth.disponible)
+                return const SizedBox.shrink();
               if (!auth.estaAutenticado) {
                 return IconButton(
                   icon: const Icon(Icons.login),
@@ -87,7 +89,9 @@ class _MascotaCatalogScreenState extends State<MascotaCatalogScreen> {
                   if (!context.mounted) return;
                   Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LoginScreen(),
+                    ),
                     (_) => false,
                   );
                 },
