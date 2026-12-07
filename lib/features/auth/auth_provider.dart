@@ -86,7 +86,7 @@ class AuthProvider extends ChangeNotifier {
       await firestore.collection('usuarios').doc(currentUid).set({
         'correo': correo,
         'encuestaCompletada': true,
-        if (respuestas != null) 'respuestasEncuesta': respuestas,
+        'respuestasEncuesta': ?respuestas,
         'actualizadoEn': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }

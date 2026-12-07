@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:huellitas_match/features/auth/auth_provider.dart';
 import 'package:huellitas_match/features/auth/login_screen.dart';
 import 'package:huellitas_match/features/encuesta/encuesta_provider.dart';
+import 'package:huellitas_match/features/favoritos/favoritos_provider.dart';
 
 class MascotaCatalogScreen extends StatefulWidget {
   final VoidCallback? abrirEncuesta;
@@ -71,8 +72,9 @@ class _MascotaCatalogScreenState extends State<MascotaCatalogScreen> {
           if (widget.accionAdministrar != null) widget.accionAdministrar!,
           Consumer<AuthProvider?>(
             builder: (context, auth, _) {
-              if (auth == null || !auth.disponible)
+              if (auth == null || !auth.disponible) {
                 return const SizedBox.shrink();
+              }
               if (!auth.estaAutenticado) {
                 return IconButton(
                   icon: const Icon(Icons.login),
@@ -85,6 +87,7 @@ class _MascotaCatalogScreenState extends State<MascotaCatalogScreen> {
                 tooltip: 'Cerrar sesión',
                 onPressed: () async {
                   context.read<EncuestaProvider>().limpiarEncuesta();
+                  context.read<FavoritosProvider>().limpiarFavoritos();
                   await auth.cerrarSesion();
                   if (!context.mounted) return;
                   Navigator.pushAndRemoveUntil(
