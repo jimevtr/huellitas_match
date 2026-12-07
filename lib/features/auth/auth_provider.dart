@@ -29,27 +29,45 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _cargarPerfilUsuario(String uid) async {
+  Future<void> cargarPerfilActual() async {
+    final currentUid = uid;
     final firestore = _firestore;
-    if (firestore == null) {
+    if (currentUid == null || firestore == null) {
       _esAdmin = false;
       _encuestaCompletada = false;
       _respuestasEncuesta = null;
       return;
     }
-    try {
-      final adminDoc = await firestore.collection('admins').doc(uid).get();
-      _esAdmin = adminDoc.exists;
 
-      final userDoc = await firestore.collection('usuarios').doc(uid).get();
+    // 1. Verificar si es admin (por Custom Claim del token o por colección 'admins')
+    bool adminDetectado = false;
+    try {
+      final tokenResult = await _auth?.currentUser?.getIdTokenResult();
+      if (tokenResult?.claims?['admin'] == true) {
+        adminDetectado = true;
+      } else {
+        final adminDoc = await firestore.collection('admins').doc(currentUid).get();
+        adminDetectado = adminDoc.exists;
+      }
+    } catch (_) {
+      adminDetectado = false;
+    }
+    _esAdmin = adminDetectado;
+
+    try {
+      final userDoc = await firestore.collection('usuarios').doc(currentUid).get();
       final data = userDoc.data();
       _encuestaCompletada = data?['encuestaCompletada'] == true;
-      _respuestasEncuesta = data?['respuestasEncuesta'] as Map<String, dynamic>?;
+      final rawRespuestas = data?['respuestasEncuesta'];
+      _respuestasEncuesta = rawRespuestas is Map
+          ? Map<String, dynamic>.from(rawRespuestas)
+          : null;
     } catch (_) {
-      _esAdmin = false;
       _encuestaCompletada = false;
       _respuestasEncuesta = null;
     }
+
+    notifyListeners();
   }
 
   Future<void> marcarEncuestaCompletada({
@@ -91,7 +109,7 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       if (credencial.user != null) {
-        await _cargarPerfilUsuario(credencial.user!.uid);
+        await cargarPerfilActual();
       }
       return true;
     } on FirebaseAuthException catch (e) {

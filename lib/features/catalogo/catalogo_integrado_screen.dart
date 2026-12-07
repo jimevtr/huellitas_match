@@ -100,12 +100,23 @@ class _CatalogoIntegradoScreenState extends State<CatalogoIntegradoScreen> {
       sugerencias: motivos,
       construirFavorito: (m) => BotonFavorito(mascota: m),
       construirCorazon: (m) => BotonFavorito(mascota: m, compacto: true),
-      abrirEncuesta: () => Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => const EncuestaScreen(volverAlCatalogo: true),
-        ),
-      ),
+      abrirEncuesta: () async {
+        final encuestaProv = context.read<EncuestaProvider>();
+        final authProv = context.read<AuthProvider>();
+        if (!encuestaProv.encuestaCompleta && authProv.estaAutenticado) {
+          if (authProv.respuestasEncuesta == null) {
+            await authProv.cargarPerfilActual();
+          }
+          encuestaProv.cargarDesdeMapa(authProv.respuestasEncuesta);
+        }
+        if (!context.mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => const EncuestaScreen(volverAlCatalogo: true),
+          ),
+        );
+      },
       abrirFavoritos: () => Navigator.push(
         context,
         MaterialPageRoute<void>(
